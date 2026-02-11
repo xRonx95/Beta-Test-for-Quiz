@@ -43,8 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <section class="card hero">
   <div>
-    <h1 class="h1">Report 1 Quiz</h1>
-    <p class="lead">20 Multiple Questions + 10 logo/tool identification. One attempt only.</p>
+    <h1 class="h1">Quiz</h1>
+    <p class="lead">Multiple Questions about the CS 306 and CS 304 One attempt only.</p>
 
     <?php if ($errors): ?>
       <div class="alert">

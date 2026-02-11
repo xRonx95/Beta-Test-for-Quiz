@@ -28,7 +28,7 @@ echo "\xEF\xBB\xBF";
 
 $out = fopen('php://output', 'w');
 
-fputcsv($out, ['Rank', 'Name', 'Total (30)', 'Questions (20)', 'Identification (10)', 'Time (seconds)', 'Submitted At']);
+fputcsv($out, ['Rank', 'Name', 'Total (70)', 'Questions (20)', 'Identification (10)', 'Time (seconds)', 'Submitted At']);
 
 $rank = 0;
 foreach ($rows as $r) {

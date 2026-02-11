@@ -1,4 +1,3 @@
-// assets/js/app.js
 (() => {
     const payload = window.QUIZ_PAYLOAD || null;
 
@@ -31,7 +30,6 @@
     }
 
     // ---------- INDEX PAGE: make Continue bigger, Leaderboard below ----------
-    // Works even if you remove meta + exam visual.
     (function enhanceIndexButtons() {
         const formActions = document.querySelector(".form__actions");
         if (!formActions) return;
@@ -41,7 +39,6 @@
 
         if (!btnContinue || !btnLeaderboard) return;
 
-        // stack like "facebook"
         formActions.style.display = "grid";
         formActions.style.gridTemplateColumns = "1fr";
         formActions.style.gap = "10px";
@@ -261,12 +258,8 @@
         if (submitted) return;
         timeLeft = clamp(timeLeft - 1, 0, 999999);
         if (timerEl) timerEl.textContent = fmtTime(timeLeft);
-
-        if (timeLeft <= 0) {
-            doSubmit(true);
-        }
+        if (timeLeft <= 0) doSubmit(true);
     };
-
 
     async function doSubmit(auto = false) {
         if (submitted) return;
@@ -312,7 +305,6 @@
 
             localStorage.removeItem(STORAGE_KEY);
 
-            // TOAST compliment after submit (your requirement)
             showToast({
                 emoji: auto ? "⏰" : "✨",
                 title: auto ? "Time's up!" : "Submitted!",
@@ -320,7 +312,6 @@
                 duration: 2400
             });
 
-            // small delay so toast is visible
             setTimeout(() => {
                 window.location.href = "result.php";
             }, 900);
@@ -338,7 +329,6 @@
         }
     }
 
-    // events
     if (prevBtn) prevBtn.addEventListener("click", () => {
         if (submitted) return;
         index = clamp(index - 1, 0, bank.length - 1);
@@ -360,10 +350,120 @@
         doSubmit(false);
     });
 
+    // ===============================
+    // 🔒 PROFESSIONAL ANTI-CHEAT SYSTEM
+    // ===============================
+
+    let violationCount = 0;
+    const MAX_VIOLATIONS = 3;
+
+    function handleViolation(reason) {
+        if (submitted) return;
+
+        violationCount++;
+
+        showToast({
+            emoji: "⚠️",
+            title: "Warning",
+            msg: `${reason} (${violationCount}/${MAX_VIOLATIONS})`,
+            duration: 2500
+        });
+
+        if (violationCount >= MAX_VIOLATIONS) {
+            showToast({
+                emoji: "🚫",
+                title: "Exam Blocked",
+                msg: "Multiple violations detected. Auto submitting.",
+                duration: 3000
+            });
+
+            setTimeout(() => {
+                doSubmit(true);
+            }, 1500);
+        }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) handleViolation("App switch / Messenger opened");
+    });
+
+    window.addEventListener("blur", () => {
+        handleViolation("Window lost focus");
+    });
+
+    window.addEventListener("pagehide", () => {
+        handleViolation("Page minimized or left");
+    });
+
+    document.addEventListener("contextmenu", e => {
+        e.preventDefault();
+        handleViolation("Right click detected");
+    });
+
+    document.addEventListener("copy", e => {
+        e.preventDefault();
+        handleViolation("Copy attempt detected");
+    });
+
+    document.addEventListener("paste", e => {
+        e.preventDefault();
+        handleViolation("Paste attempt detected");
+    });
+
+    document.addEventListener("keydown", e => {
+        if (e.key === "F12") {
+            e.preventDefault();
+            handleViolation("F12 DevTools attempt");
+        }
+
+        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "i") {
+            e.preventDefault();
+            handleViolation("DevTools shortcut detected");
+        }
+
+        if (e.ctrlKey && e.key.toLowerCase() === "u") {
+            e.preventDefault();
+            handleViolation("View source attempt");
+        }
+
+        if (e.key === "PrintScreen") {
+            handleViolation("Screenshot key detected");
+        }
+
+        if (e.metaKey && e.shiftKey && (e.key === "3" || e.key === "4")) {
+            handleViolation("Screenshot shortcut detected");
+        }
+
+        if (e.shiftKey && e.key.toLowerCase() === "s" && e.metaKey) {
+            handleViolation("Snipping tool shortcut detected");
+        }
+    });
+
+    setInterval(() => {
+        const threshold = 160;
+        if (
+            window.outerWidth - window.innerWidth > threshold ||
+            window.outerHeight - window.innerHeight > threshold
+        ) {
+            handleViolation("Developer tools detected");
+        }
+    }, 2000);
+
+    setInterval(() => {
+        if (window.innerHeight < window.screen.height * 0.7) {
+            handleViolation("Split screen detected");
+        }
+    }, 2000);
+
+    document.addEventListener("selectstart", e => {
+        e.preventDefault();
+    });
+
     // init
     if (timerEl) timerEl.textContent = fmtTime(timeLeft);
     buildNav();
     render();
     updateProgress();
     setInterval(tick, 1000);
+
 })();

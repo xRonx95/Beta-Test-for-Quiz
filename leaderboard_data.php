@@ -35,7 +35,7 @@ $allScores = $conn->query("
 $dist = array_fill(0, 31, 0);
 foreach ($allScores as $r) {
   $t = (int)$r['total_score'];
-  if ($t >= 0 && $t <= 30) $dist[$t]++;
+  if ($t >= 0 && $t <= 70) $dist[$t]++;
 }
 
 $submittedOnly = array_values(array_filter($rows, function($r){
